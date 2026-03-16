@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ict-ea.netlify.app/sitemap.xml
