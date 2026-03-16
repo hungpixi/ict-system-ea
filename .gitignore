@@ -1,0 +1,25 @@
+# Cấu hình local (API keys, env)
+context.md
+*.env
+.env*
+
+# Personal files — không push
+PropFirmGoldEA.mq5
+prop_firm_strategy.md
+prop_firm_strategy.md.resolved
+Chien_Luoc_Pass_Quy_Prop_Firm.docx
+
+# MT5 compiled
+*.ex5
+
+# IDE
+.vscode/
+*.code-workspace
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Gemini/Antigravity
+.gemini/

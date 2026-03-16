@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICT System EA v2.0 — Smart Money Trading Bot for MT5</title>
+    <meta name="description" content="Expert Advisor MT5 dựa trên ICT concepts: CISD, PDA, SMT, OHLC/OLHC bias. Profit Factor 2.56, Win Rate 81%, Max DD 2.4%. Designed for The5%ers Prop Firm.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface2: #1a1a28;
+            --border: #2a2a3a;
+            --text: #e8e8f0;
+            --text-dim: #8888a0;
+            --gold: #f0b90b;
+            --gold-dim: #f0b90b33;
+            --green: #00d68f;
+            --green-dim: #00d68f22;
+            --red: #ff4757;
+            --blue: #4a9eff;
+            --purple: #a855f7;
+            --gradient: linear-gradient(135deg, #f0b90b 0%, #ff6b35 100%);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+
+        /* Hero */
+        .hero {
+            min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+            text-align:center; padding:2rem; position:relative; overflow:hidden;
+        }
+        .hero::before {
+            content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+            background:radial-gradient(circle at 50% 50%, var(--gold-dim) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:.3;transform:scale(1)} 50%{opacity:.6;transform:scale(1.1)} }
+        .hero > * { position:relative; z-index:1; }
+        .badge {
+            display:inline-flex; align-items:center; gap:.5rem; padding:.5rem 1rem;
+            background:var(--gold-dim); border:1px solid var(--gold); border-radius:50px;
+            font-size:.85rem; color:var(--gold); font-weight:500; margin-bottom:1.5rem;
+        }
+        .badge::before { content:'⚡'; }
+        h1 { font-size:clamp(2.5rem,6vw,4.5rem); font-weight:900; letter-spacing:-.03em; margin-bottom:1rem; }
+        h1 span { background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .subtitle { font-size:1.2rem; color:var(--text-dim); max-width:600px; margin:0 auto 2rem; }
+        .hero-stats {
+            display:flex; gap:2rem; flex-wrap:wrap; justify-content:center; margin:2rem 0;
+        }
+        .stat { text-align:center; }
+        .stat-value { font-size:2rem; font-weight:800; color:var(--gold); }
+        .stat-label { font-size:.8rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.1em; }
+        .cta-group { display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; margin-top:1rem; }
+        .btn {
+            padding:.8rem 2rem; border-radius:12px; font-size:1rem; font-weight:600; cursor:pointer;
+            text-decoration:none; transition:all .3s; border:none; display:inline-flex; align-items:center; gap:.5rem;
+        }
+        .btn-primary { background:var(--gradient); color:#000; }
+        .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 30px var(--gold-dim); }
+        .btn-secondary { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
+        .btn-secondary:hover { border-color:var(--gold); color:var(--gold); }
+
+        /* Section */
+        section { padding:5rem 2rem; max-width:1100px; margin:0 auto; }
+        h2 { font-size:2rem; font-weight:800; margin-bottom:.5rem; }
+        h2 span { color:var(--gold); }
+        .section-sub { color:var(--text-dim); margin-bottom:3rem; }
+
+        /* Cards Grid */
+        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; }
+        .card {
+            background:var(--surface); border:1px solid var(--border); border-radius:16px;
+            padding:1.5rem; transition:all .3s;
+        }
+        .card:hover { border-color:var(--gold); transform:translateY(-4px); box-shadow:0 12px 40px rgba(0,0,0,.4); }
+        .card-icon { font-size:2rem; margin-bottom:.75rem; }
+        .card h3 { font-size:1.1rem; font-weight:700; margin-bottom:.5rem; }
+        .card p { font-size:.9rem; color:var(--text-dim); }
+
+        /* Results Table */
+        .results-grid {
+            display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem;
+            margin-bottom:3rem;
+        }
+        .result-card {
+            background:var(--surface); border:1px solid var(--border); border-radius:12px;
+            padding:1.25rem; text-align:center;
+        }
+        .result-card .value { font-size:1.8rem; font-weight:800; }
+        .result-card .label { font-size:.75rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.1em; margin-top:.25rem; }
+        .result-card.gold .value { color:var(--gold); }
+        .result-card.green .value { color:var(--green); }
+        .result-card.blue .value { color:var(--blue); }
+        .result-card.purple .value { color:var(--purple); }
+
+        /* Images */
+        .img-showcase {
+            display:grid; grid-template-columns:1fr; gap:1.5rem; margin:2rem 0;
+        }
+        .img-showcase img {
+            width:100%; border-radius:12px; border:1px solid var(--border);
+            transition:transform .3s;
+        }
+        .img-showcase img:hover { transform:scale(1.02); }
+        .img-caption { text-align:center; font-size:.85rem; color:var(--text-dim); margin-top:.5rem; }
+
+        /* Process */
+        .process { counter-reset:step; }
+        .step {
+            display:flex; gap:1.5rem; margin-bottom:2rem; align-items:flex-start;
+        }
+        .step-num {
+            counter-increment:step; min-width:48px; height:48px; background:var(--gold-dim);
+            border:2px solid var(--gold); border-radius:50%; display:flex; align-items:center;
+            justify-content:center; font-weight:800; color:var(--gold); font-size:1.1rem;
+        }
+        .step-num::after { content:counter(step); }
+        .step-content h3 { font-size:1rem; font-weight:700; margin-bottom:.25rem; }
+        .step-content p { font-size:.9rem; color:var(--text-dim); }
+
+        /* Code block */
+        .code-block {
+            background:var(--surface); border:1px solid var(--border); border-radius:12px;
+            padding:1.5rem; font-family:'JetBrains Mono',monospace; font-size:.85rem;
+            overflow-x:auto; color:var(--text-dim); margin:1.5rem 0;
+        }
+        .code-block .comment { color:#6a737d; }
+        .code-block .keyword { color:var(--purple); }
+        .code-block .string { color:var(--green); }
+
+        /* Footer */
+        .footer {
+            background:var(--surface); border-top:1px solid var(--border);
+            padding:4rem 2rem; text-align:center;
+        }
+        .footer h3 { font-size:1.5rem; margin-bottom:.5rem; }
+        .footer-sub { color:var(--text-dim); margin-bottom:2rem; }
+        .footer-buttons { display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; margin-bottom:3rem; }
+        .services-table {
+            max-width:600px; margin:0 auto 2rem; text-align:left;
+        }
+        .services-table table { width:100%; border-collapse:collapse; }
+        .services-table th, .services-table td { padding:.75rem 1rem; border-bottom:1px solid var(--border); }
+        .services-table th { color:var(--text-dim); font-weight:500; font-size:.85rem; }
+        .services-table td:last-child { color:var(--green); font-weight:600; }
+        .brand {
+            display:flex; align-items:center; justify-content:center; gap:2rem; flex-wrap:wrap;
+            margin:2rem 0; padding:1.5rem; background:var(--surface2); border-radius:12px;
+            max-width:700px; margin-left:auto; margin-right:auto;
+        }
+        .brand-item { text-align:center; }
+        .brand-item .emoji { font-size:1.5rem; }
+        .brand-item .name { font-size:.8rem; color:var(--text-dim); }
+        .quote { font-style:italic; color:var(--text-dim); max-width:500px; margin:1.5rem auto 0; font-size:.9rem; }
+        .copyright { color:var(--text-dim); font-size:.8rem; margin-top:2rem; }
+        .copyright a { color:var(--gold); text-decoration:none; }
+
+        /* Responsive */
+        @media(max-width:768px) {
+            .hero-stats { gap:1rem; }
+            .stat-value { font-size:1.5rem; }
+            .results-grid { grid-template-columns:1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="badge">Profit Factor 2.56 · Backtested 3 months XAUUSD</div>
+    <h1>ICT System <span>EA v2.0</span></h1>
+    <p class="subtitle">Expert Advisor MT5 dựa trên Inner Circle Trader concepts. Được thiết kế riêng cho The5%ers Prop Firm — từ một trader đã pass 18 accounts.</p>
+    <div class="hero-stats">
+        <div class="stat"><div class="stat-value">2.56</div><div class="stat-label">Profit Factor</div></div>
+        <div class="stat"><div class="stat-value">81%</div><div class="stat-label">Win Rate (Long)</div></div>
+        <div class="stat"><div class="stat-value">2.4%</div><div class="stat-label">Max Drawdown</div></div>
+        <div class="stat"><div class="stat-value">29.4</div><div class="stat-label">Sharpe Ratio</div></div>
+    </div>
+    <div class="cta-group">
+        <a href="https://github.com/hungpixi/ict-system-ea" class="btn btn-primary">⬇️ Source Code</a>
+        <a href="https://comarai.com" class="btn btn-secondary">🌐 Comarai.com</a>
+    </div>
+</div>
+
+<!-- ICT MODULES -->
+<section>
+    <h2>7 <span>ICT Modules</span> Tích Hợp</h2>
+    <p class="section-sub">Mỗi module phân tích một khía cạnh của Smart Money — khi ≥3 modules đồng thuận, EA vào lệnh.</p>
+    <div class="grid">
+        <div class="card"><div class="card-icon">📐</div><h3>Market Structure</h3><p>Swing point detection, BOS, CHoCH, CISD với displacement confirmation. Xác định trend H1.</p></div>
+        <div class="card"><div class="card-icon">💎</div><h3>PDA — Premium/Discount</h3><p>Tự động tính equilibrium, premium/discount zones. Buy ở discount, sell ở premium.</p></div>
+        <div class="card"><div class="card-icon">📊</div><h3>FVG & Order Block</h3><p>Detect Fair Value Gaps và Order Blocks gần nhất. Vẽ trực tiếp trên chart.</p></div>
+        <div class="card"><div class="card-icon">🔀</div><h3>SMT Divergence</h3><p>So sánh XAUUSD vs DXY. Auto-detect tên symbol trên 9+ brokers khác nhau.</p></div>
+        <div class="card"><div class="card-icon">🏦</div><h3>PSP — Session Levels</h3><p>Previous Session Price: High/Low của Asian, London, NY sessions.</p></div>
+        <div class="card"><div class="card-icon">💧</div><h3>Liquidity</h3><p>BSL/SSL detection, Equal Highs/Lows, Sweep detection — xác định liquidity grab.</p></div>
+        <div class="card"><div class="card-icon">📅</div><h3>OHLC/OLHC Daily Bias</h3><p>Xác định bias ngày bằng OHLC pattern. Trọng số ×2 — chiếm phần lớn quyết định (đúng ICT).</p></div>
+    </div>
+</section>
+
+<!-- BACKTEST RESULTS -->
+<section>
+    <h2>Backtest <span>Results</span></h2>
+    <p class="section-sub">XAUUSD M5, Sep 2025 – Dec 2025, $5,000 initial balance, 98% history quality.</p>
+    <div class="results-grid">
+        <div class="result-card gold"><div class="value">2.56</div><div class="label">Profit Factor</div></div>
+        <div class="result-card green"><div class="value">+$1,391</div><div class="label">Net Profit</div></div>
+        <div class="result-card blue"><div class="value">185</div><div class="label">Total Trades</div></div>
+        <div class="result-card purple"><div class="value">29.39</div><div class="label">Sharpe Ratio</div></div>
+        <div class="result-card green"><div class="value">81.4%</div><div class="label">Win Rate Long</div></div>
+        <div class="result-card green"><div class="value">70.6%</div><div class="label">Win Rate Short</div></div>
+        <div class="result-card gold"><div class="value">2.41%</div><div class="label">Max DD Equity</div></div>
+        <div class="result-card blue"><div class="value">0.99</div><div class="label">LR Correlation</div></div>
+    </div>
+    <div class="img-showcase">
+        <div>
+            <img src="img/equity-curve.png" alt="Equity Curve ICT System EA">
+            <p class="img-caption">📈 Equity curve — gần tuyến tính (LR Correlation 0.99)</p>
+        </div>
+        <div>
+            <img src="img/backtest-stats.png" alt="Backtest Statistics">
+            <p class="img-caption">📊 Phân bố entries theo giờ, ngày, tháng</p>
+        </div>
+        <div>
+            <img src="img/mfe-mae.png" alt="MFE MAE Analysis">
+            <p class="img-caption">📉 MFE/MAE — phân tích maximum favorable/adverse excursion</p>
+        </div>
+    </div>
+</section>
+
+<!-- EXIT STRATEGY -->
+<section>
+    <h2>Exit Strategy <span>Chuyên Nghiệp</span></h2>
+    <p class="section-sub">Không chỉ vào lệnh đúng — thoát lệnh mới là nghệ thuật.</p>
+    <div class="process">
+        <div class="step"><div class="step-num"></div><div class="step-content"><h3>Entry → SL Cap 400pts</h3><p>Stop loss luôn được cap tại 400 points. Không bao giờ gồng quá xa.</p></div></div>
+        <div class="step"><div class="step-num"></div><div class="step-content"><h3>0.5R Profit → Breakeven</h3><p>Khi profit đạt 50% risk, SL dời về entry + 5pts. Bảo vệ vốn ngay.</p></div></div>
+        <div class="step"><div class="step-num"></div><div class="step-content"><h3>1R Profit → Partial Close 50%</h3><p>Lock 50% lợi nhuận. Phần còn lại chạy tự do với trailing stop.</p></div></div>
+        <div class="step"><div class="step-num"></div><div class="step-content"><h3>100pts Profit → Trailing Stop</h3><p>Trailing agressive: step 30pts. Bám sát giá để lock maximum profit.</p></div></div>
+        <div class="step"><div class="step-num"></div><div class="step-content"><h3>2h Timeout → Force Close</h3><p>Nếu sau 2 giờ mà vẫn lỗ → đóng lệnh. Không gồng, không hy vọng.</p></div></div>
+    </div>
+</section>
+
+<!-- MINDSET RULES -->
+<section>
+    <h2>Mindset <span>Rules</span> Tích Hợp</h2>
+    <p class="section-sub">EA encode tâm lý trading — không phải chỉ là code.</p>
+    <div class="grid">
+        <div class="card"><div class="card-icon">🚦</div><h3>2 Loss → Dừng Đèn Đỏ</h3><p>"Dừng đèn đỏ để tránh tai nạn chết người." — Thua 2 lệnh liên tiếp = dừng ngay trong ngày.</p></div>
+        <div class="card"><div class="card-icon">🛡️</div><h3>DD = Mạng Sống</h3><p>Kill switch kép: DD từ initial balance + trailing DD từ highest balance. Buffer 5% (firm cho 10%).</p></div>
+        <div class="card"><div class="card-icon">🎯</div><h3>Daily Profit Target</h3><p>Đạt 1.5% ngày → dừng. Không tham lam. Consistency > home run.</p></div>
+    </div>
+</section>
+
+<!-- INSTALL -->
+<section>
+    <h2>Cài Đặt <span>3 Bước</span></h2>
+    <div class="process">
+        <div class="step"><div class="step-num"></div><div class="step-content"><h3>Copy file vào MQL5/Experts/</h3><p>Chỉ cần 1 file duy nhất: <code>ICT_SystemEA_v2.mq5</code></p></div></div>
+        <div class="step"><div class="step-num"></div><div class="step-content"><h3>Compile trong MetaEditor</h3><p>F7 để compile — 0 errors, 0 warnings.</p></div></div>
+        <div class="step"><div class="step-num"></div><div class="step-content"><h3>Kéo lên chart XAUUSD M5</h3><p>Cấu hình MinConfluence=3, AutoTrade=true, RiskPercent=0.5.</p></div></div>
+    </div>
+</section>
+
+<!-- THINKING -->
+<section>
+    <h2>Quá Trình <span>Tư Duy</span></h2>
+    <p class="section-sub">Không phải "chén thánh" — mà là kỷ luật được encode thành code.</p>
+    <div class="grid">
+        <div class="card"><h3>🧪 Từ 18 accounts thất bại</h3><p>Thử đủ mọi strategy. Reset hoàn toàn ở account thứ 18. Chỉ trade đúng system, đúng plan, đúng tâm lý.</p></div>
+        <div class="card"><h3>🔬 ICT không phải indicator</h3><p>ICT là framework đọc order flow của Smart Money. EA này encode framework đó — không dùng RSI, MACD hay bất kỳ lagging indicator nào.</p></div>
+        <div class="card"><h3>🏗️ Modular architecture</h3><p>7 modules độc lập, confluence engine tổng hợp. Dễ thêm/bỏ module mà không phá vỡ logic.</p></div>
+        <div class="card"><h3>🎯 OHLC/OLHC trọng số ×2</h3><p>Chiếm phần lớn quyết định — đúng với empirical evidence: ngày OHLC thường bearish, OLHC thường bullish.</p></div>
+    </div>
+</section>
+
+<!-- FOOTER (Comarai CTA) -->
+<div class="footer">
+    <h3>🤖 Bạn muốn Bot Trading tương tự?</h3>
+    <p class="footer-sub">Comarai đã xây dựng EA này. Chúng tôi có thể làm cho bạn.</p>
+
+    <div class="services-table">
+        <table>
+            <tr><th>Bạn cần</th><th>Chúng tôi đã làm ✅</th></tr>
+            <tr><td>Bot trade theo ICT system</td><td>ICT System EA v2.0</td></tr>
+            <tr><td>EA cho prop firm</td><td>The5%ers compliant</td></tr>
+            <tr><td>Risk management tự động</td><td>Kill switch + partial close</td></tr>
+            <tr><td>Backtest & optimize</td><td>PF 2.56, Sharpe 29.39</td></tr>
+        </table>
+    </div>
+
+    <div class="footer-buttons">
+        <a href="https://comarai.com" class="btn btn-primary">🌐 Yêu cầu Demo</a>
+        <a href="https://zalo.me/0834422439" class="btn btn-secondary">💬 Zalo</a>
+        <a href="mailto:hungphamphunguyen@gmail.com" class="btn btn-secondary">📧 Email</a>
+    </div>
+
+    <div class="brand">
+        <div class="brand-item"><div class="emoji">🤝</div><div class="name">Em Sale</div></div>
+        <div class="brand-item"><div class="emoji">✍️</div><div class="name">Em Content</div></div>
+        <div class="brand-item"><div class="emoji">📢</div><div class="name">Em Marketing</div></div>
+        <div class="brand-item"><div class="emoji">📈</div><div class="name">Em Trade</div></div>
+    </div>
+    <p class="quote">"Không cần 100 strategy. Chỉ cần 1 system đúng, trade đúng plan, đúng tâm lý. Market luôn lặp lại."</p>
+
+    <p class="copyright">
+        Built by <a href="https://comarai.com">Comarai</a> — Companion for Marketing & AI Automation Agency<br>
+        <a href="https://github.com/hungpixi">GitHub</a> · <a href="https://zalo.me/0834422439">Zalo</a> · <a href="mailto:hungphamphunguyen@gmail.com">Email</a>
+    </p>
+</div>
+
+</body>
+</html>
